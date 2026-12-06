@@ -1,0 +1,41 @@
+Cap. Nemo
+Copyright (c) 2026 Cap. Nemo authors. Licensed under the MIT License (see LICENSE).
+
+Cap. Nemo contains code derived from the projects below. Each file with derived
+code carries a header "// Derived from <repo>@<sha> <path> (<SPDX>), modified."
+docs/PROVENANCE.md maps every absorbed upstream file to its Cap. Nemo file(s).
+
+-------------------------------------------------------------------------------
+MIT-licensed sources (the MIT permission notice in LICENSE applies to each):
+
+  Ponytail             https://github.com/dietrichgebert/ponytail @ ebd8654c2c62
+                       Copyright (c) 2026 DietrichGebert
+  savvy-progress       https://github.com/JohnnyVizz/claude-kit @ c871c153ead5
+                       Copyright (c) 2026 johnnyvizz
+  claude-code-filetree https://github.com/data-goblin/claude-code-filetree @ ed9ef590ccbe
+                       Copyright (c) 2026 Kurt Buhler
+  claude-reflect       https://github.com/BayramAnnakov/claude-reflect @ b6c42326903a
+                       Copyright (c) 2025 Bayram Annakov
+  ctx-handoff-mod      https://github.com/cablate/ctx-handoff-mod @ 5a55084bd533
+                       Copyright (c) 2026 cablate
+
+-------------------------------------------------------------------------------
+Apache-2.0-licensed source:
+
+  Blast Radius         https://github.com/anthropics/claude-code-playground @ 569c5283d9a0
+                       path claude-code/mods/blast-radius
+                       Licensed under the Apache License, Version 2.0
+                       (http://www.apache.org/licenses/LICENSE-2.0).
+                       The upstream repository ships no NOTICE file.
+
+  Modifications (Apache-2.0 section 4(b)): the hold loop and the risky-command
+  classifier are rewritten in TypeScript and split into hooks/core/hold.ts (a
+  generalised queue of holds shared by every dialog) and hooks/modules/danger/
+  (pattern table, cd/pushd/popd/git -C tracking, measuring); the UI is drawn
+  through Cap. Nemo's shared pane and band. Each modified file states this in
+  its header. Modified files: hooks/core/hold.ts (the wait loop, generalised
+  into a queue shared by every dialog, drawn by the core pane or band),
+  hooks/modules/danger/classify.ts (the risky-command classifier, TypeScript,
+  behaviour unchanged), hooks/modules/danger/measure.ts (the measuring step,
+  TypeScript, results in core/hold's report shape). docs/PROVENANCE.md lists
+  every derived file of every source.

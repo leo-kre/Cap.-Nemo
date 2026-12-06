@@ -1,0 +1,701 @@
+{
+  "name": "cap-nemo",
+  "version": "0.9.0",
+  "description": "Cap. Nemo: plan first, small atomic commits, readable shell, reversible changes, one pane for everything.",
+  "author": {
+    "name": "Cap. Nemo authors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mod",
+    "plan-mode",
+    "git",
+    "safety",
+    "file-tree"
+  ],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "language": {
+      "type": "string",
+      "title": "Language",
+      "description": "Language of every Cap. Nemo label, notice and pane. auto follows Claude Code's language setting, then the system locale; anything other than German shows English.",
+      "default": "auto",
+      "options": [
+        "auto",
+        "en",
+        "de"
+      ]
+    },
+    "defaults_respectUserChoice": {
+      "type": "boolean",
+      "title": "Defaults: respect a manual switch",
+      "description": "When you leave plan mode or opusplan, the band recommends switching back. On: it offers Keep for this session. Off: it only offers to switch back or remind you later.",
+      "default": true
+    },
+    "defaults_remindTurns": {
+      "type": "number",
+      "title": "Defaults: remind every N turns",
+      "description": "How many turns until the switch-back recommendation shows again after Not now.",
+      "default": 5
+    },
+    "plan_classifierModel": {
+      "type": "string",
+      "title": "Plan: classifier model",
+      "description": "A haiku-class model that decides, for ambiguous prompts only, whether a request is small or a whole system.",
+      "default": "haiku"
+    },
+    "bash_enabled": {
+      "type": "boolean",
+      "title": "Readable Bash",
+      "description": "Refuse hard-to-read shell commands with a reason, so Claude rewrites them as simple commands or dedicated tools.",
+      "default": true
+    },
+    "bash_maxDenialsPerIntent": {
+      "type": "number",
+      "title": "Readable Bash: refusals before allowing",
+      "description": "After this many refusals of the same command, the next attempt runs and the band notes it, so the loop cannot deadlock.",
+      "default": 2
+    },
+    "danger_enabled": {
+      "type": "boolean",
+      "title": "Destructive command hold",
+      "description": "Hold rm -r/-f, git reset --hard, git clean, force pushes and migrations, show what they would change, and wait for Proceed or Cancel.",
+      "default": true
+    },
+    "commit_enabled": {
+      "type": "boolean",
+      "title": "Atomic commits",
+      "description": "Ask Claude, in its rules, for one concern per commit and to suggest a commit when the work moves to an unrelated concern.",
+      "default": true
+    },
+    "commit_areas": {
+      "type": "string",
+      "title": "Areas",
+      "description": "area=folder,folder,...; pairs separated by semicolons. The fresh-start tip counts how many areas a change touches.",
+      "default": "database=db,migrations,prisma,alembic,models; server=server,api,backend,routes; frontend=web,frontend,client,ui,components; tests=tests,test,__tests__; docs=docs,*.md; infra=.github,ci,Dockerfile,infra"
+    },
+    "claudemd_enabled": {
+      "type": "boolean",
+      "title": "CLAUDE.md upkeep",
+      "description": "Create CLAUDE.md when missing, keep it in .gitignore, and update its marked sections after changes.",
+      "default": true
+    },
+    "claudemd_autoApply": {
+      "type": "boolean",
+      "title": "CLAUDE.md: apply updates automatically",
+      "description": "Apply section updates at once (revertable in the Changes tab). Off: show Apply / Skip first.",
+      "default": true
+    },
+    "claudemd_maxLines": {
+      "type": "number",
+      "title": "CLAUDE.md: target length",
+      "description": "Warn when CLAUDE.md grows past this many lines (hard warning at 250); it is loaded every session.",
+      "default": 150
+    },
+    "history_enabled": {
+      "type": "boolean",
+      "title": "Change history",
+      "description": "Snapshot before each Claude change so any entry can be reverted without touching your own edits.",
+      "default": true
+    },
+    "history_keep": {
+      "type": "number",
+      "title": "Change history: entries kept",
+      "description": "Older entries are pruned (marked pruned in the log).",
+      "default": 50
+    },
+    "history_maxDiskMB": {
+      "type": "number",
+      "title": "Change history: disk limit (MB)",
+      "description": "Oldest snapshots are pruned above this size.",
+      "default": 1024
+    },
+    "history_backend": {
+      "type": "string",
+      "title": "Change history: snapshot backend",
+      "description": "auto uses APFS clones or hardlinks for unchanged files and copies only what changed.",
+      "default": "auto",
+      "options": [
+        "auto",
+        "hardlink",
+        "copy"
+      ]
+    },
+    "history_skipContent": {
+      "type": "string",
+      "title": "Change history: hash-only files",
+      "description": "Comma-separated globs stored as a hash only, never copied into snapshots.",
+      "default": ".env*,*.pem,*.key"
+    },
+    "inventory_enabled": {
+      "type": "boolean",
+      "title": "Chat inventory",
+      "description": "Track which plugins, MCP tools, web searches, skills and agents this chat uses.",
+      "default": true
+    },
+    "bloat_enabled": {
+      "type": "boolean",
+      "title": "Fresh-start tip",
+      "description": "Offer, as a calm tip, to start a fresh change with context kept when the current one grows large.",
+      "default": true
+    },
+    "bloat_contextPercent": {
+      "type": "number",
+      "title": "Fresh-start tip: context %",
+      "description": "Context fill that counts as one signal (70 % alone raises the tip).",
+      "default": 55
+    },
+    "bloat_turnFiles": {
+      "type": "number",
+      "title": "Fresh-start tip: files",
+      "description": "Files changed in this task that count as one signal.",
+      "default": 10
+    },
+    "bloat_turnLines": {
+      "type": "number",
+      "title": "Fresh-start tip: lines",
+      "description": "Lines changed in this task that count as one signal.",
+      "default": 600
+    },
+    "bloat_cooldownTurns": {
+      "type": "number",
+      "title": "Fresh-start tip: cooldown turns",
+      "description": "Turns the tip stays hidden after Not now.",
+      "default": 6
+    },
+    "thrift_enabled": {
+      "type": "boolean",
+      "title": "Token thrift",
+      "description": "Smallest-change rules in the prompt and a code map for each new session.",
+      "default": true
+    },
+    "thrift_level": {
+      "type": "string",
+      "title": "Token thrift: level",
+      "description": "lite: build what was asked, name the smaller option. full: the smallest complete change. ultra: also question the request. off: no thrift rules in the prompt.",
+      "default": "full",
+      "options": [
+        "off",
+        "lite",
+        "full",
+        "ultra"
+      ]
+    },
+    "thrift_codeMap": {
+      "type": "boolean",
+      "title": "Token thrift: code map",
+      "description": "Give each new session a compact map of the project's functions, classes and exports, so reuse costs no search.",
+      "default": true
+    },
+    "thrift_mapChars": {
+      "type": "number",
+      "title": "Token thrift: code map size",
+      "description": "Character budget of the code map.",
+      "default": 2000
+    },
+    "thrift_subagents": {
+      "type": "string",
+      "title": "Token thrift: subagent filter",
+      "description": "Regex of subagent types that also get the thrift rules; empty: every subagent.",
+      "default": ""
+    },
+    "meter_enabled": {
+      "type": "boolean",
+      "title": "Meter row",
+      "description": "Show cost, tokens, agent time, reuse and tests above the prompt.",
+      "default": true
+    },
+    "meter_ledger": {
+      "type": "boolean",
+      "title": "Meter: task board ledger",
+      "description": "After every turn, write this task's row to ~/.config/cap-nemo/meter/<project>.csv for the board page.",
+      "default": true
+    },
+    "meter_webhookUrl": {
+      "type": "string",
+      "title": "Meter: webhook URL",
+      "description": "Optional https address that gets this task's row as JSON after every turn. Empty: nothing leaves this machine.",
+      "default": ""
+    },
+    "meter_webhookToken": {
+      "type": "string",
+      "title": "Meter: webhook token",
+      "description": "Optional Bearer token for the webhook, kept in the system keychain.",
+      "sensitive": true
+    },
+    "meter_sendNames": {
+      "type": "boolean",
+      "title": "Meter: send task names",
+      "description": "Send each task's name to the webhook. Off: the board shows the task without a name.",
+      "default": true
+    },
+    "progress_autoOpen": {
+      "type": "string",
+      "title": "Agents tab: open by itself",
+      "description": "plan: open the Agents tab when an approved plan starts or a progress report arrives. any: also when any subagent starts (once per session).",
+      "default": "plan",
+      "options": [
+        "plan",
+        "any"
+      ]
+    },
+    "guards_enabled": {
+      "type": "boolean",
+      "title": "Guards",
+      "description": "Enforce guarded paths and approved guard rules on Claude's tool calls.",
+      "default": true
+    },
+    "guards_outsideWarning": {
+      "type": "boolean",
+      "title": "Guards: outside-write warning",
+      "description": "Badge and toast when Claude writes files outside the repo.",
+      "default": true
+    },
+    "rules_enabled": {
+      "type": "boolean",
+      "title": "Learned rules",
+      "description": "Check short prompts for reusable corrections and offer to save them to CLAUDE.md.",
+      "default": true
+    },
+    "rules_model": {
+      "type": "string",
+      "title": "Learned rules: model",
+      "description": "Model for the correction check.",
+      "default": "haiku"
+    },
+    "rules_maxPromptChars": {
+      "type": "number",
+      "title": "Learned rules: max prompt length",
+      "description": "Longer prompts are not checked.",
+      "default": 500
+    },
+    "rules_minConfidence": {
+      "type": "number",
+      "title": "Learned rules: min confidence",
+      "description": "Findings below this confidence are dropped.",
+      "default": 0.7
+    },
+    "rules_scanOnFirstRun": {
+      "type": "string",
+      "title": "Learned rules: scan past sessions",
+      "description": "Set by the installer: scan past sessions for corrections at the first new session (each rule needs approval).",
+      "default": "ask",
+      "options": [
+        "ask",
+        "yes",
+        "no"
+      ]
+    },
+    "continuity_autoHandoff": {
+      "type": "boolean",
+      "title": "Continuity: auto handoff",
+      "description": "Hand off at the threshold (summary, clear, continue). Off: Claude Code's own compact takes over.",
+      "default": false
+    },
+    "continuity_threshold": {
+      "type": "number",
+      "title": "Continuity: handoff threshold",
+      "description": "Context tokens that trigger an auto handoff.",
+      "default": 600000
+    },
+    "continuity_windowRatio": {
+      "type": "number",
+      "title": "Continuity: window ratio",
+      "description": "On smaller windows, hand off at window x ratio.",
+      "default": 0.8
+    },
+    "continuity_keepWarm": {
+      "type": "boolean",
+      "title": "Continuity: keep cache warm",
+      "description": "Send a tiny request after idle minutes so the prompt cache does not expire. Turn off on 5-minute caches (API key, Bedrock, Vertex).",
+      "default": true
+    },
+    "continuity_idleMinutes": {
+      "type": "number",
+      "title": "Continuity: idle minutes",
+      "description": "Idle minutes before each keep-warm request (5-59).",
+      "default": 50
+    },
+    "continuity_maxRefresh": {
+      "type": "number",
+      "title": "Continuity: refreshes per idle period",
+      "description": "Keep-warm requests before saving an away summary instead.",
+      "default": 3
+    },
+    "continuity_awayHandoff": {
+      "type": "boolean",
+      "title": "Continuity: away summary",
+      "description": "Save a handoff summary after the last refresh; on return choose resume or continue.",
+      "default": true
+    },
+    "continuity_notes": {
+      "type": "boolean",
+      "title": "Continuity: project notes",
+      "description": "Distill preferences, corrections, facts, rules and procedures into a per-project notes file.",
+      "default": true
+    },
+    "continuity_distillEvery": {
+      "type": "number",
+      "title": "Continuity: distill every N messages",
+      "description": "Your messages between notes updates (5-200).",
+      "default": 30
+    },
+    "continuity_minTokens": {
+      "type": "number",
+      "title": "Continuity: min conversation size",
+      "description": "Smaller conversations skip cache keeping, away summaries and notes.",
+      "default": 30000
+    },
+    "continuity_notesModel": {
+      "type": "string",
+      "title": "Continuity: notes model",
+      "description": "Model for notes and summaries.",
+      "default": "claude-sonnet-5-5",
+      "options": [
+        "claude-sonnet-5-5",
+        "claude-opus-5-5"
+      ]
+    },
+    "continuity_resumeHint": {
+      "type": "boolean",
+      "title": "Continuity: resume hint",
+      "description": "Tell a new conversation where the last one stopped.",
+      "default": true
+    },
+    "continuity_injectMode": {
+      "type": "string",
+      "title": "Continuity: notes injection",
+      "description": "full: carry the notes into each new conversation. inbox: one line saying how many notes wait.",
+      "default": "full",
+      "options": [
+        "full",
+        "inbox"
+      ]
+    },
+    "continuity_retryNudge": {
+      "type": "boolean",
+      "title": "Continuity: repeated-failure nudge",
+      "description": "Nudge Claude to change approach after the same failure twice.",
+      "default": true
+    },
+    "continuity_doneCheck": {
+      "type": "boolean",
+      "title": "Continuity: done-without-check nudge",
+      "description": "Ask Claude to verify when it says done after untested edits.",
+      "default": true
+    },
+    "continuity_replyLanguage": {
+      "type": "string",
+      "title": "Continuity: reply language nudge",
+      "description": "Remind Claude once when its reply drifts out of your language.",
+      "default": "auto",
+      "options": [
+        "auto",
+        "off",
+        "en",
+        "de"
+      ]
+    },
+    "tree_start": {
+      "type": "string",
+      "title": "Tree: open at start",
+      "description": "on: the Tree pane opens when a session starts. off: it stays closed until /tree or /nemo.",
+      "default": "off",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "tree_focus": {
+      "type": "string",
+      "title": "Tree: focus on open",
+      "description": "on: /tree moves the keyboard into the pane. off: the keyboard stays in the prompt.",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "tree_activity": {
+      "type": "string",
+      "title": "Tree: activity",
+      "description": "Which of Claude's file activity shimmers: reads purple, writes orange, commits green.",
+      "default": "reads and writes",
+      "options": [
+        "reads and writes",
+        "writes",
+        "reads",
+        "none"
+      ]
+    },
+    "tree_shimmer": {
+      "type": "string",
+      "title": "Tree: shimmer",
+      "description": "off: touched files draw as plain rows; folders still open to show them.",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "tree_hidden": {
+      "type": "string",
+      "title": "Tree: dotfiles",
+      "description": "show or hide dotfiles in the tree, its search and its shimmer.",
+      "default": "show",
+      "options": [
+        "show",
+        "hide"
+      ]
+    },
+    "tree_glyphs": {
+      "type": "string",
+      "title": "Tree: icons",
+      "description": "auto: Nerd Font icons when installed, else plain Unicode.",
+      "default": "auto",
+      "options": [
+        "auto",
+        "nerd",
+        "plain",
+        "text"
+      ]
+    },
+    "tree_follow": {
+      "type": "string",
+      "title": "Tree: follow Claude",
+      "description": "on: the tree scrolls to what Claude reads, writes or commits.",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "tree_jump": {
+      "type": "string",
+      "title": "Tree: z jump moves Claude",
+      "description": "tree and Claude: z re-roots the tree and moves the session with /cd. tree: only the tree.",
+      "default": "tree and Claude",
+      "options": [
+        "tree and Claude",
+        "tree"
+      ]
+    },
+    "tree_copy": {
+      "type": "string",
+      "title": "Tree: right-click copies",
+      "description": "Path a right-click copies; shift+right-click copies the other.",
+      "default": "relative",
+      "options": [
+        "relative",
+        "absolute"
+      ]
+    },
+    "tree_work": {
+      "type": "string",
+      "title": "Tree: follow work",
+      "description": "on: two or more writes in another repo within minutes move the session there with /cd at turn end.",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "tree_column": {
+      "type": "string",
+      "title": "Tree: value column",
+      "description": "What the right column shows by default.",
+      "default": "date",
+      "options": [
+        "date",
+        "age",
+        "size",
+        "loc",
+        "files"
+      ]
+    },
+    "tree_dates": {
+      "type": "string",
+      "title": "Tree: date format",
+      "description": "How the date column writes a day.",
+      "default": "year-month-day",
+      "options": [
+        "year-month-day",
+        "day-month",
+        "month-day"
+      ]
+    },
+    "tree_clock": {
+      "type": "string",
+      "title": "Tree: clock",
+      "description": "24h or 12h time in the date column.",
+      "default": "24h",
+      "options": [
+        "24h",
+        "12h"
+      ]
+    },
+    "tree_long": {
+      "type": "string",
+      "title": "Tree: long file lines",
+      "description": "Files longer than this many lines show their count in red. off: never.",
+      "default": "500"
+    },
+    "tree_remote": {
+      "type": "string",
+      "title": "Tree: show upstream",
+      "description": "on: the branch row shows the upstream branch next to ahead/behind.",
+      "default": "off",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "tree_hints": {
+      "type": "string",
+      "title": "Tree: hints",
+      "description": "on: outside a git repo, a line says git status starts after git init.",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "tree_collapse": {
+      "type": "string",
+      "title": "Tree: auto-collapse",
+      "description": "on: folders opened for Claude close 10 s after its last touch.",
+      "default": "off",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "tree_headers": {
+      "type": "string",
+      "title": "Tree: column headers",
+      "description": "on: a sortable Name / Git / value header row.",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "tree_spacing": {
+      "type": "string",
+      "title": "Tree: spacing",
+      "description": "on: a blank line above and below the search bar.",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "tree_shortcuts": {
+      "type": "string",
+      "title": "Tree: shortcuts overlay",
+      "description": "? shows every key; always: also the hint line; off: no overlay.",
+      "default": "auto",
+      "options": [
+        "auto",
+        "always",
+        "off"
+      ]
+    },
+    "tree_open": {
+      "type": "string",
+      "title": "Tree: open with",
+      "description": "What Enter or double-click does with a file. Empty: the default app. editor: $VISUAL/$EDITOR. Or any command.",
+      "default": ""
+    },
+    "tree_binaries": {
+      "type": "string",
+      "title": "Tree: binaries open with",
+      "description": "Images, media, PDFs, archives: follow Open with, or always the default app.",
+      "default": "Open with",
+      "options": [
+        "Open with",
+        "default app"
+      ]
+    },
+    "tree_edit": {
+      "type": "string",
+      "title": "Tree: edit command",
+      "description": "What e does in the preview. Empty: $VISUAL, then $EDITOR, then vi, at the shown line.",
+      "default": ""
+    },
+    "tree_diff": {
+      "type": "string",
+      "title": "Tree: diff command",
+      "description": "What d does on a changed file. Empty: Claude Code's own diff view in the pane.",
+      "default": ""
+    },
+    "tree_groups": {
+      "type": "string",
+      "title": "Tree: folder diff grouping",
+      "description": "How d on a folder orders changed files.",
+      "default": "folder",
+      "options": [
+        "folder",
+        "kind",
+        "off"
+      ]
+    },
+    "tree_target": {
+      "type": "string",
+      "title": "Tree: terminal target",
+      "description": "Where editors and diff tools start inside tmux or herdr.",
+      "default": "auto",
+      "options": [
+        "auto",
+        "pane right",
+        "pane below",
+        "tab",
+        "workspace"
+      ]
+    },
+    "tree_ignore": {
+      "type": "string",
+      "title": "Tree: ignore names",
+      "description": "File and folder names to leave out of the tree, search and shimmer (exact names, comma or space separated).",
+      "default": ""
+    },
+    "tree_split": {
+      "type": "string",
+      "title": "Tree: preview position",
+      "description": "Where the split preview sits.",
+      "default": "bottom",
+      "options": [
+        "bottom",
+        "top"
+      ]
+    },
+    "tree_treemap": {
+      "type": "string",
+      "title": "Tree: treemap",
+      "description": "What the preview shows on a folder: auto (pixel treemap where the terminal can), image, cells, off.",
+      "default": "auto",
+      "options": [
+        "auto",
+        "image",
+        "cells",
+        "off"
+      ]
+    },
+    "tree_transparent": {
+      "type": "string",
+      "title": "Tree: transparent background",
+      "description": "on: paint no background behind the pane (Claude Code 2.1.311+).",
+      "default": "off",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "tree_palette": {
+      "type": "string",
+      "title": "Tree: palette",
+      "description": "Your own colors: key=#hex pairs separated by spaces (fg, bg, accent, muted, ...).",
+      "default": ""
+    }
+  }
+}

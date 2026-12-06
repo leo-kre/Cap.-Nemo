@@ -1,0 +1,8 @@
+node_modules/
+reference/
+.claude-history/
+.claude-plugin/types/
+.draft/
+.DS_Store
+*.log
+CLAUDE.md

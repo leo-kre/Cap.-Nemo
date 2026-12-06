@@ -1,0 +1,5 @@
+{
+  "name": "cap-nemo",
+  "owner": { "name": "Cap. Nemo authors" },
+  "plugins": [{ "name": "cap-nemo", "source": "./", "description": "Cap. Nemo: plan first, small commits, readable shell, reversible changes." }]
+}
