@@ -51,11 +51,19 @@ export function layout(list: readonly Laid[], expanded: boolean): { shown: Laid[
 }
 
 export function installBand(on: On): void {
+  // The 🎣 marker (🐟 in chum mode) on the hint line under the prompt. Claude Code draws
+  // the permission mode label itself and hands hooks only the text after it, so the
+  // nearest seat is right after the label: "⏵⏵ auto mode on · 🎣 (shift+tab to cycle)".
+  on('ui.render', { component: 'PromptHint' }, async ($, e, next) => {
+    const mode = await read($, modeAtom)
+    return next({ ...e, props: { ...e.props, hint: `${mode === 'chum' ? '🐟' : '🎣'} ${e.props.hint}` } })
+  }).catch(($, e, next) => next(e))
+
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.props.hasSurvey) return next(e)
     const t = s()
     await read($, holdTickAtom) // subscribe: hold changes redraw the band
-    const mode = await read($, modeAtom)
+    await read($, modeAtom) // subscribe: the chum row follows the mode
     const expanded = await read($, bandExpandedAtom)
 
     const laid: Laid[] = []
@@ -70,7 +78,6 @@ export function installBand(on: On): void {
     // (a click lands only in the fullscreen layout), so every button gets a digit.
     if (shown.length === 0) return next(e)
     const keyed = withHotkeys(capButtons(shown))
-    const marker = mode === 'chum' ? '' : '🎣 '
     const { Box, Text, Button } = $.ui.resolve(e)
     const loud = (tone: Tone) => tone === 'danger' || tone === 'warn'
 
@@ -78,7 +85,7 @@ export function installBand(on: On): void {
       <Box key={`row-${r.id}`} flexDirection="column">
         <Box flexDirection="row" gap={2}>
           <Text color={loud(r.tone) ? TONE_COLOR[r.tone] : undefined} dimColor={!loud(r.tone)} bold={loud(r.tone)} wrap="truncate-end">
-            {i === 0 ? `${marker}${r.view.text}` : r.view.text}
+            {r.view.text}
           </Text>
           {(r.view.buttons ?? []).map(b => (
             <Button key={b.key} label={b.label} hotkey={b.hotkey} plain dimColor={!loud(r.tone)} onPress={b.onPress} />

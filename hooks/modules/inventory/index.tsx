@@ -14,7 +14,6 @@ const inventoryAtom = atom(
   { shape: 'inventory-1' },
 )
 const turnAtom = atom({ plugin: 'cap-nemo', key: 'turn' } as const, 0)
-const modeAtom = atom({ plugin: 'cap-nemo', key: 'mode' } as const, 'default' as 'default' | 'chum')
 
 const EMPTY: NemoInventory = { plugins: [], mcp: {}, web: [], skills: {}, agents: {}, builtins: {} }
 const BUILTINS = new Set(['Read', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit', 'Bash', 'Grep', 'Glob', 'LS', 'TodoWrite', 'Task', 'Agent', 'WebSearch', 'WebFetch', 'Skill'])
@@ -51,14 +50,14 @@ export async function onPluginRegistered($: $, name: string, version: string | u
 export async function onInventoryCall($: $, e: ToolCallInput): Promise<void> {
   const turn = await read($, turnAtom)
   const inv = await update($, inventoryAtom, x => addCall(x, String(e.tool), e as unknown as Record<string, unknown>, Date.now(), turn))
-  $.ui.status(statusText(inv, await read($, modeAtom)))
+  $.ui.status(statusText(inv))
 }
 
-export function statusText(inv: NemoInventory, mode: 'default' | 'chum'): string {
+/** The status line under the prompt: this chat's web and MCP use, nothing while there is none (the 🎣 marker sits beside the mode display). */
+export function statusText(inv: NemoInventory): string | undefined {
   const web = inv.web.length
   const mcp = Object.values(inv.mcp).reduce((n, x) => n + x.calls, 0)
-  const marker = mode === 'chum' ? '🐟 chum' : '🎣'
-  return web + mcp === 0 ? marker : `${marker} · web ${web} · mcp ${mcp}`
+  return web + mcp === 0 ? undefined : `web ${web} · mcp ${mcp}`
 }
 
 const ago = (at: number) => {

@@ -10,6 +10,8 @@ export const de: Record<Key, string> = {
   'defaults.planMode': 'den Plan-Modus',
   'defaults.opusplan': 'opusplan',
   'defaults.back': 'Zurück zu opusplan',
+  'defaults.backBoth': 'Zurück zu Plan-Modus + opusplan',
+  'defaults.backPlan': 'Zurück zum Plan-Modus',
   'defaults.keep': 'Für diese Sitzung behalten',
   'defaults.later': 'Später',
   'defaults.shiftTab': 'Plan-Modus: Shift+Tab drücken, bis unten „plan mode“ steht.',

@@ -9,6 +9,8 @@ export const en = {
   'defaults.planMode': 'plan mode',
   'defaults.opusplan': 'opusplan',
   'defaults.back': 'Back to opusplan',
+  'defaults.backBoth': 'Back to plan mode + opusplan',
+  'defaults.backPlan': 'Back to plan mode',
   'defaults.keep': 'Keep for this session',
   'defaults.later': 'Not now',
   'defaults.shiftTab': 'Plan mode: press Shift+Tab until the footer says plan mode.',

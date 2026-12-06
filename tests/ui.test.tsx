@@ -64,3 +64,38 @@ test('a band row shows at most MAX_BUTTONS buttons, the first ones', () => {
   const [row] = capButtons([{ id: 'r', priority: 1, tone: 'tip', view: { text: 'r', buttons } }])
   expect(row?.view.buttons?.map(b => b.key)).toEqual(['a', 'b', 'c'].slice(0, MAX_BUTTONS))
 })
+
+test('the 🎣 marker leads the hint text, right after Claude Code’s mode label', async ($, on) => {
+  let hint = ''
+  on('ui.render', ($h, e) => {
+    hint = String((e.props as { hint?: unknown }).hint)
+    const { Text } = $h.ui.resolve(e)
+    return <Text>{hint}</Text>
+  })
+  const ui = await $.ui.mount({ plugin: 'cap-nemo', surface: 'terminal', component: 'PromptHint', props: { isDraft: false, isWorking: false, hint: '(shift+tab to cycle) · ← for agents' } } as never)
+  expect(hint).toBe('🎣 (shift+tab to cycle) · ← for agents')
+  await ui.unmount()
+})
+
+test('Back runs /model opusplan and /plan, and the row closes at once', async ($, on) => {
+  const ran: string[] = []
+  on('classic.PostModelSwitch', () => ({}))
+  on('command.run', (_$, e) => (ran.push(`${e.command} ${e.args ?? ''}`.trim()), { text: '' }))
+  on('ui.toast', () => ({ value: undefined }))
+  await $.classic.PostModelSwitch({ from_model: 'claude-opus-5-5', to_model: 'claude-sonnet-5-5', requested_model: 'sonnet', source: 'command', context_tokens: 0, prompt_cache_warm: false, cache_ttl: '1h', estimated_cache_write_usd: 0, pricing: 'default' } as never)
+  await $.classic.SessionStart({ source: 'startup', permission_mode: 'auto' } as never).catch(() => undefined)
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  expect((await ui.find({ key: 'defaults-back' }))?.props.label).toBe('Back to plan mode + opusplan')
+  await ui.press({ key: 'defaults-back' })
+  expect(ran).toEqual(['model opusplan', 'plan'])
+  expect(await ui.find({ key: 'defaults-back' })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('opusplan switching to Opus for plan mode (source auto) does not count as leaving opusplan', async ($, on) => {
+  on('classic.PostModelSwitch', () => ({}))
+  await $.classic.PostModelSwitch({ from_model: 'claude-sonnet-5-5', to_model: 'claude-opus-5-5', requested_model: null, source: 'auto', context_tokens: 0, prompt_cache_warm: false, cache_ttl: '1h', estimated_cache_write_usd: 0, pricing: 'default' } as never)
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: /opusplan/ })).toBeUndefined()
+  await ui.unmount()
+})

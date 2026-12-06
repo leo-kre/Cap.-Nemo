@@ -40,8 +40,6 @@ let planApproved = false
 
 export async function onSessionStart($: $): Promise<void> {
   planApproved = false
-  const mode = await read($, modeAtom)
-  $.ui.status(mode === 'chum' ? '🐟 chum' : '🎣')
   const rows = await $.config.list().catch(() => [])
   const row = rows.find(r => r.key === 'model')
   const model = typeof row?.value === 'string' ? row.value : ''
@@ -49,6 +47,9 @@ export async function onSessionStart($: $): Promise<void> {
 }
 
 export async function onModelSwitch($: $, data: CoreEvents['model.switch']): Promise<void> {
+  // opusplan moves between Opus and Sonnet by itself on entering and leaving plan
+  // mode (source `auto`, nothing requested): that is still opusplan, not the person's switch.
+  if (data.source === 'auto') return
   const model = data.requested ?? data.to
   await update($, defaultsAtom, d => ({ ...d, model }))
 }
@@ -72,7 +73,6 @@ export async function chumCommand($: $, args: readonly string[]): Promise<string
   const now = await read($, modeAtom)
   const want = args[0] === 'on' ? 'chum' : args[0] === 'off' ? 'default' : args[0] === 'status' ? now : now === 'chum' ? 'default' : 'chum'
   if (want !== now) await update($, modeAtom, () => want)
-  $.ui.status(want === 'chum' ? '🐟 chum' : '🎣')
   return want === 'chum' ? t('chum.on') : t('chum.off')
 }
 
@@ -89,6 +89,24 @@ export async function contractFragment($: $): Promise<string> {
   return (await read($, modeAtom)) === 'chum' ? CHUM_LINE : CONTRACT
 }
 
+/**
+ * Back to the defaults: `/model opusplan` and Claude Code's own `/plan` (a mod cannot
+ * set the permission mode itself). Claude Code reports the mode only at the next
+ * prompt, so what switched is recorded at once and the row closes now.
+ */
+export async function switchBack($: $, off: { offModel: boolean; offPlan: boolean }): Promise<void> {
+  const ran = async (command: string, args?: string) =>
+    $.command.run(args === undefined ? { command } : { command, args }).then(() => true, () => false)
+  const model = off.offModel ? await ran('model', DEFAULT_MODEL) : true
+  const plan = off.offPlan ? await ran('plan') : true
+  await update($, defaultsAtom, d => ({
+    ...d,
+    ...(off.offModel && model ? { model: DEFAULT_MODEL } : {}),
+    ...(off.offPlan && plan ? { permissionMode: DEFAULT_PERMISSION_MODE } : {}),
+  }))
+  if (!plan) $.ui.toast(s()('defaults.shiftTab'))
+}
+
 export async function defaultsRow($: $): Promise<RowView | null> {
   const d = await read($, defaultsAtom)
   const turn = await read($, turnAtom)
@@ -98,13 +116,11 @@ export async function defaultsRow($: $): Promise<RowView | null> {
   const what = [off.offPlan ? t('defaults.planMode') : '', off.offModel ? t('defaults.opusplan') : ''].filter(Boolean).join(' / ')
   const respect = cfg().bool('defaults_respectUserChoice', true)
   const remind = Math.max(1, cfg().num('defaults_remindTurns', 5))
+  const back = off.offModel && off.offPlan ? t('defaults.backBoth') : off.offModel ? t('defaults.back') : t('defaults.backPlan')
   return {
     text: t('defaults.left', { what }),
-    detail: off.offPlan ? [t('defaults.shiftTab')] : undefined,
     buttons: [
-      ...(off.offModel
-        ? [{ key: 'defaults-back', label: t('defaults.back'), onPress: () => $.command.run({ command: 'model', args: DEFAULT_MODEL }).catch(() => undefined) }]
-        : []),
+      { key: 'defaults-back', label: back, onPress: () => switchBack($, off) },
       ...(respect ? [{ key: 'defaults-keep', label: t('defaults.keep'), onPress: () => update($, defaultsAtom, x => ({ ...x, kept: true })) }] : []),
       { key: 'defaults-later', label: t('defaults.later'), onPress: () => update($, defaultsAtom, x => ({ ...x, snoozedUntilTurn: turn + remind })) },
     ],

@@ -13,8 +13,7 @@ test('calls are counted per kind', async () => {
   expect(inv.mcp['mcp__github__search']?.calls).toBe(2)
   expect(inv.web.length).toBe(1)
   expect(inv.agents['Explore']?.model).toBe('haiku')
-  expect(statusText(inv, 'default')).toBe('🎣 · web 1 · mcp 2')
-  expect(statusText(inv, 'chum')).toBe('🐟 chum · web 1 · mcp 2')
+  expect(statusText(inv)).toBe('web 1 · mcp 2')
 })
 
 test('through the plugin: MCP, WebSearch and a skill appear once each', async ($, on) => {
