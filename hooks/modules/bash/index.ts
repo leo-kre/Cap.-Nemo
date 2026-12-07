@@ -5,6 +5,7 @@ import { atom, read } from 'claude-code'
 
 import { cfg, s } from '../../core/context'
 import type { $, Deny } from '../../core/types'
+import { attribution } from '../commits'
 import { check } from './rules'
 
 const turnAtom = atom({ plugin: 'cap-nemo', key: 'turn' } as const, 0)
@@ -14,6 +15,9 @@ let denials = { turn: -1, count: 0 }
 
 export async function bashGate($: $, command: string, description: string | undefined): Promise<Deny> {
   if (description) $.ui.status(description.slice(0, 60))
+  // Refused every time: it is not counted toward the let-through below.
+  const attributed = attribution(command)
+  if (attributed) return attributed
   const finding = check(command)
   if (finding === null) return undefined
   const turn = await read($, turnAtom)
