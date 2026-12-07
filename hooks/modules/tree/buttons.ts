@@ -77,7 +77,7 @@ export const BUTTONS: Record<ButtonName, Button> = {
   },
   collapse: {
     values: ['off', 'on'],
-    fallback: 'off',
+    fallback: 'on',
     read: () => (autoCollapseOn() ? 'on' : 'off'),
     write: v => {
       settings.autoCollapseDefault = v === 'on'

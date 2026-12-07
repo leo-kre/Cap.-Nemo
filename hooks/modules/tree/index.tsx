@@ -50,7 +50,7 @@ export function treeOptions(options: PluginOptions): PluginOptions {
 export function initTree(options: PluginOptions): void {
   const opts = treeOptions(options)
   readOptions(opts)
-  startOff = opts.start !== 'on' // closed unless the person set tree_start on
+  startOff = opts.start === 'off' // open unless the person set tree_start off
 }
 
 export async function onTreeSession($: $): Promise<void> {

@@ -11,7 +11,7 @@
 //   only from 144 columns and otherwise waits undrawn.
 // So every open says whether the person asked (`asked`). An unasked open never
 // reopens a pane the person closed by hand (`panesDismissed`) until they open
-// it again. No pane opens at session start unless `tree_start` is on.
+// it again. The Tree opens at session start unless `tree_start` is off.
 import { atom, read, update } from 'claude-code'
 import type { On } from 'claude-code'
 

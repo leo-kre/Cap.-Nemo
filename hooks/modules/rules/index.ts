@@ -201,7 +201,7 @@ export async function savedFragment($: $): Promise<string | undefined> {
 export async function onRulesSession($: $): Promise<void> {
   await update($, rulesAtom, () => [])
   await refreshRules($)
-  const setting = cfg().str('rules_scanOnFirstRun', 'ask')
+  const setting = cfg().str('rules_scanOnFirstRun', 'yes')
   if (setting === 'yes' && (await $.store.get('rules:scanned').catch(() => undefined)) !== true) {
     await $.store.set('rules:scanned', true)
     $.clock.after(0, () => void runScan($, []).catch(() => undefined))
@@ -209,7 +209,7 @@ export async function onRulesSession($: $): Promise<void> {
 }
 
 async function firstRunRow($: $): Promise<RowView | null> {
-  if (cfg().str('rules_scanOnFirstRun', 'ask') !== 'ask' || (await $.store.get('rules:scanned').catch(() => undefined)) === true) return null
+  if (cfg().str('rules_scanOnFirstRun', 'yes') !== 'ask' || (await $.store.get('rules:scanned').catch(() => undefined)) === true) return null
   const t = s()
   return {
     text: t('rules.scanOffer'),

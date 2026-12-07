@@ -33,7 +33,7 @@ export function readOptions(options: PluginOptions): void {
   settings.clock = clockSetting(options?.clock)
   settings.showHints = options?.hints !== 'off'
   settings.showRemote = options?.remote === 'on'
-  settings.focusOnOpen = options?.focus !== 'off'
+  settings.focusOnOpen = options?.focus === 'on'
   settings.ignoreNames = typeof options?.ignore === 'string' ? options.ignore.split(/[\s,]+/).filter(Boolean) : []
   settings.searchGap = options?.spacing !== 'off'
   settings.sortHeader = options?.headers !== 'off'

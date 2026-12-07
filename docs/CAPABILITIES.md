@@ -14,7 +14,7 @@ Settings are `userConfig` fields of `cap-nemo` (shown in `/config` as `cap-nemo.
 | Capability | Module | Status | Cap. Nemo name | Reason / note | Done |
 |---|---|---|---|---|---|
 | Always-on rules prompt (`skills/ponytail/SKILL.md`): read first, smallest complete change ladder, never-cut list, end-of-reply risks line | thrift | merged | thrift fragment of the one prompt section | merged with plan contract (modes) and bash/thrift rules into one de-duplicated section (2.3 "Always-on prompt rules") | code: hooks/modules/thrift |
-| Levels lite / full / ultra / off | thrift | kept | `/nemo thrift lite\|full\|ultra\|off`, `thrift_level` | default `full` | code: hooks/modules/thrift |
+| Levels lite / full / ultra / off | thrift | kept | `/nemo thrift lite\|full\|ultra\|off`, `thrift_level` | default `ultra` | code: hooks/modules/thrift |
 | No-arg `/ponytail`: switch on at default, else report level | thrift | kept | `/nemo thrift` | | code: hooks/modules/thrift |
 | "stop ponytail" / "normal mode" phrases switch off | thrift | kept | "stop thrift" / "normal mode" | prompt.submit check, same as upstream mode tracker | code: hooks/modules/thrift |
 | Default level via `~/.config/ponytail/config.json` or `PONYTAIL_DEFAULT_MODE` | thrift | merged | `thrift_level` userConfig | one config schema (F3); no second config file | code: hooks/modules/thrift |
@@ -160,7 +160,7 @@ Settings are `userConfig` fields of `cap-nemo` (shown in `/config` as `cap-nemo.
 | Capability | Module | Status | Cap. Nemo name | Reason / note | Done |
 |---|---|---|---|---|---|
 | `/handoff` status (context, what's on, progress note, recent errors) | continuity | kept | `/handoff`, `/nemo handoff` | top-level kept (decision 14.7) | tests/continuity.test.ts |
-| Auto handoff at threshold (waits for subagents, summary of verified / unverified / failed / limits / next step, clear, continue) | continuity | kept | `continuity_autoHandoff` (off), `continuity_threshold`, `continuity_windowRatio` | shares one signal set with the fresh-start tip (Section 9) | tests/continuity.test.ts |
+| Auto handoff at threshold (waits for subagents, summary of verified / unverified / failed / limits / next step, clear, continue) | continuity | kept | `continuity_autoHandoff` (on), `continuity_threshold`, `continuity_windowRatio` | shares one signal set with the fresh-start tip (Section 9) | tests/continuity.test.ts |
 | `/handoff now`, `/handoff dry` | continuity | kept | | | tests/continuity.test.ts |
 | `/handoff resend [session]` | continuity | kept | | | tests/continuity.test.ts |
 | Cache warming (≈ 50 min idle, up to 3), then away summary | continuity | kept | `continuity_keepWarm`, `continuity_idleMinutes`, `continuity_maxRefresh`, `continuity_awayHandoff` | | tests/continuity.test.ts |

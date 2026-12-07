@@ -175,7 +175,7 @@
       "type": "string",
       "title": "Token thrift: level",
       "description": "lite: build what was asked, name the smaller option. full: the smallest complete change. ultra: also question the request. off: no thrift rules in the prompt.",
-      "default": "full",
+      "default": "ultra",
       "options": [
         "off",
         "lite",
@@ -281,7 +281,7 @@
       "type": "string",
       "title": "Learned rules: scan past sessions",
       "description": "Set by the installer: scan past sessions for corrections at the first new session (each rule needs approval).",
-      "default": "ask",
+      "default": "yes",
       "options": [
         "ask",
         "yes",
@@ -292,7 +292,7 @@
       "type": "boolean",
       "title": "Continuity: auto handoff",
       "description": "Hand off at the threshold (summary, clear, continue). Off: Claude Code's own compact takes over.",
-      "default": false
+      "default": true
     },
     "continuity_threshold": {
       "type": "number",
@@ -402,7 +402,7 @@
       "type": "string",
       "title": "Tree: open at start",
       "description": "on: the Tree pane opens when a session starts. off: it stays closed until /tree or /nemo.",
-      "default": "off",
+      "default": "on",
       "options": [
         "on",
         "off"
@@ -412,7 +412,7 @@
       "type": "string",
       "title": "Tree: focus on open",
       "description": "on: /tree moves the keyboard into the pane. off: the keyboard stays in the prompt.",
-      "default": "on",
+      "default": "off",
       "options": [
         "on",
         "off"
@@ -566,7 +566,7 @@
       "type": "string",
       "title": "Tree: auto-collapse",
       "description": "on: folders opened for Claude close 10 s after its last touch.",
-      "default": "off",
+      "default": "on",
       "options": [
         "on",
         "off"

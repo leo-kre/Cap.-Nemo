@@ -42,7 +42,7 @@ async function load($: $): Promise<NemoMeter> {
 }
 
 async function level($: $): Promise<string> {
-  return (await read($, levelAtom)) || cfg().str('thrift_level', 'full')
+  return (await read($, levelAtom)) || cfg().str('thrift_level', 'ultra')
 }
 
 async function home($: $): Promise<string> {

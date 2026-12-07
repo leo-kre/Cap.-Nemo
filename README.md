@@ -92,8 +92,8 @@ Tree, Changes, Inventory, Agents, Notes and Guards are separate panes; Claude Co
 between the ones that are open. Each command opens its pane (`/tree`, `/history`, `/inventory`,
 `/nemo agents`; `/nemo` opens the Tree) and closes it when it is already the one shown. In Claude Code's
 fullscreen layout (`/tui fullscreen`, 110+ columns) a pane docks beside the chat as a vertical split; on
-the main screen it opens inline above the prompt (the Tree needs the dock). No pane opens at session start
-unless `tree_start` is on; a pane you closed by hand stays closed until you open it again. Colours are
+the main screen it opens inline above the prompt (the Tree needs the dock). The Tree opens at session start
+unless `tree_start` is off; a pane you closed by hand stays closed until you open it again. Colours are
 Claude Code's theme colours, so the panes follow `/theme`. Where no pane can show (a `-p` run), the command
 prints its text instead. Pane keys: [docs/keys.md](docs/keys.md).
 

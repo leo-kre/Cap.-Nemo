@@ -170,7 +170,7 @@ export async function status($: $): Promise<string> {
   const t = s()
   const { tokens, window } = await contextTokens($).catch(() => ({ tokens: 0, window: 0 }))
   const lines = [
-    t('handoff.status', { tokens, threshold: threshold(window), window, auto: cfg().bool('continuity_autoHandoff', false) ? t('status.on') : t('status.off') }),
+    t('handoff.status', { tokens, threshold: threshold(window), window, auto: cfg().bool('continuity_autoHandoff', true) ? t('status.on') : t('status.off') }),
     t('handoff.refreshStatus', { state: cfg().bool('continuity_keepWarm', true) && !(await read($, awayAtom)) ? t('status.on') : t('status.off'), n: rt.refreshes, max: cfg().num('continuity_maxRefresh', 3), timer: rt.idle ? t('handoff.timerRunning') : t('handoff.timerIdle') }),
   ]
   if (rt.failures.length) lines.push(...rt.failures.map(f => `  ! ${f}`))
@@ -225,7 +225,7 @@ export async function continueHere($: $): Promise<string> {
 
 /** classic.Stop: an auto handoff at the threshold (off by default; waits for running subagents). */
 export async function maybeAutoHandoff($: $): Promise<void> {
-  if (!cfg().bool('continuity_autoHandoff', false) || rt.busy) return
+  if (!cfg().bool('continuity_autoHandoff', true) || rt.busy) return
   const { tokens, window } = await contextTokens($).catch(() => ({ tokens: 0, window: 0 }))
   if (tokens < threshold(window)) return
   const agents = await $.agent.list().catch(() => [])

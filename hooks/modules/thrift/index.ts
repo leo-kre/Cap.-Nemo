@@ -30,8 +30,8 @@ export const THRIFT_TEXT: Record<Exclude<Level, 'off'>, string> = {
 export async function level($: $): Promise<Level> {
   const v = await read($, levelAtom)
   if (v !== '') return v
-  const fromConfig = cfg().str('thrift_level', 'full') as Level
-  return LEVELS.includes(fromConfig) ? fromConfig : 'full'
+  const fromConfig = cfg().str('thrift_level', 'ultra') as Level
+  return LEVELS.includes(fromConfig) ? fromConfig : 'ultra'
 }
 
 export async function thriftFragment($: $): Promise<string | undefined> {
@@ -45,7 +45,7 @@ export async function thriftCommand($: $, args: readonly string[]): Promise<stri
   const want = args[0] as Level | undefined
   const now = await level($)
   if (want && !LEVELS.includes(want)) return t('thrift.usage')
-  const next: Level = want ?? (now === 'off' ? ((cfg().str('thrift_level', 'full') as Level) === 'off' ? 'full' : (cfg().str('thrift_level', 'full') as Level)) : now)
+  const next: Level = want ?? (now === 'off' ? ((cfg().str('thrift_level', 'ultra') as Level) === 'off' ? 'ultra' : (cfg().str('thrift_level', 'ultra') as Level)) : now)
   if (next !== now) {
     await update($, levelAtom, () => next)
     $.ui.toast(t('thrift.level', { level: next }))
