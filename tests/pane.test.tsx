@@ -6,6 +6,15 @@ import type { On } from 'claude-code'
 
 import { paneIdOf, resolveTab, tabOfPane } from '../hooks/core/pane'
 import { fitHold, rowCost } from '../hooks/core/hold'
+import { readOptions } from '../hooks/modules/tree/options'
+import { settings } from '../hooks/modules/tree/state'
+
+test('the pane background is transparent unless switched off', async () => {
+  readOptions({})
+  expect(settings.transparentAsked).toBe(true)
+  readOptions({ transparent: 'off' })
+  expect(settings.transparentAsked).toBe(false)
+})
 
 type PaneRow = { id: string; title: string; isShown: boolean; isFocused: boolean; isPlaced: boolean }
 

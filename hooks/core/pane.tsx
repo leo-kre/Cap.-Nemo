@@ -66,8 +66,13 @@ export function enabledTabs(): string[] {
   return TAB_META.filter(tab => isOn(tab.module)).map(tab => tab.id)
 }
 
-// What the surface paints under the Tree (its transparent option); each open sets it anew.
+// What the surface paints under every pane (the Tree's transparent option).
 let ground: { backgroundColor?: 'transparent' } = {}
+
+/** Set at session start, so a tab opened before the Tree gets it too. */
+export function setGround(next: typeof ground): void {
+  ground = next
+}
 
 export type ShowOptions = {
   tab: string
@@ -99,7 +104,7 @@ export async function showPane($: $, opts: ShowOptions): Promise<ShowResult> {
   const opened = await $.ui.open({
     id: paneIdOf(tab),
     title: tabTitle(tab),
-    ...(tab === 'tree' ? ground : {}),
+    ...ground,
     ...(opts.focus ? { focus: true as const } : {}),
   })
   return opened.isPlaced ? { isPlaced: true } : { isPlaced: false, reason: opened.reason }

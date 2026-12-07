@@ -685,9 +685,9 @@
     },
     "tree_transparent": {
       "type": "string",
-      "title": "Tree: transparent background",
-      "description": "on: paint no background behind the pane (Claude Code 2.1.311+).",
-      "default": "off",
+      "title": "Panes: transparent background",
+      "description": "on: paint no background behind any Cap. Nemo pane, so it matches the terminal (Claude Code 2.1.311+).",
+      "default": "on",
       "options": [
         "on",
         "off"

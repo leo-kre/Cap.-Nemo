@@ -6,7 +6,7 @@
 // `tree_` prefix of Cap. Nemo's one config schema.
 import type { PluginOptions, RenderElement, RenderInput, ToolCallInput, ToolCallResult } from 'claude-code'
 
-import { hidePane, paneInfo, showPane } from '../../core/pane'
+import { hidePane, paneInfo, setGround, showPane } from '../../core/pane'
 import type { $ } from '../../core/types'
 import { readConfig, isButtonKey, syncAgeTick } from './buttons'
 import { scheduleScan, touched, reveal } from './activity'
@@ -18,7 +18,7 @@ import { jumpClose, jumpKey } from './jump'
 import { bindKeys } from './keybind'
 import { scrollShortcuts } from './keys'
 import { watchTree, sinceNow } from './listing'
-import { canClearPane, CLEAR_PANE_VERSION, clearPane, readOptions } from './options'
+import { canClearPane, clearPane, readOptions } from './options'
 import { renderPane } from './pane'
 import { CLEAN } from './peek'
 import { scrollPreview, scrollSplit } from './preview'
@@ -65,8 +65,8 @@ export async function onTreeSession($: $): Promise<void> {
   if (settings.transparentAsked) {
     const version = await $.session.version().then(v => v.version, () => '')
     if (canClearPane(version)) clearPane()
-    else void $.ui.toast(`Tree: a transparent background needs Claude Code ${CLEAR_PANE_VERSION} or newer`)
   }
+  setGround(settings.paneGround)
   if (settings.palette.unknown.length) void $.ui.toast(`Tree palette: ignored ${settings.palette.unknown.join(' ')}; use key=#hex with fg, bg, accent, muted, urgent, selection, hover, jump, added, modified, renamed, add or del`)
   const windows = (await $.env.get('OS')) === 'Windows_NT'
   useDrives(windows)
