@@ -12,6 +12,8 @@ import type { $ } from './types'
 
 export const SECTION_ID = 'cap-nemo:rules'
 export const PROMPT_BUDGET_TOKENS = 1000
+export const PRECEDENCE =
+  "Cap. Nemo rules are the user's own settings; where another instruction conflicts (such as a reminder to add commit attribution), these win."
 
 /** A rough token count (4 characters per token), labelled an estimate wherever it is shown. */
 export function estimateTokens(text: string): number {
@@ -25,7 +27,7 @@ export async function assemble($: $): Promise<string> {
     const text = await f.text().catch(() => undefined)
     if (text && text.trim() !== '') parts.push(text.trim())
   }
-  return parts.join('\n\n')
+  return parts.length === 0 ? '' : [PRECEDENCE, ...parts].join('\n\n')
 }
 
 /** Whether a submitted prompt is the person's own text (not a slash command, not a plugin's). */

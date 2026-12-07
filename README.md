@@ -40,8 +40,8 @@ Requires Claude Code 2.1.306 or newer, git, and Node 18+ for the installer.
 
 | Guideline | Behaviour |
 |---|---|
-| Assistant, not developer | A one-paragraph contract in the system prompt: plan before building a whole component, never write more than asked; "build me a server"-style prompts get a hidden note to plan first. Judged by meaning, with no line or file counts. `/chum` turns this off for the session. |
-| Small, atomic commits | A rule in the system prompt: one concern per commit; when the work moves to an unrelated concern, Claude suggests committing first and groups proposed commits by concern. No counts and no holds. |
+| Assistant, not developer | A one-paragraph contract in the system prompt: plan before building a whole component, never write more than asked; "build me a server"-style prompts, and requests to add a feature or rework a subsystem, get a hidden note to plan first. Judged by meaning, with no line or file counts. `/chum` turns this off for the session. |
+| Small, atomic commits | A rule in the system prompt: one concern per commit; when the work moves to an unrelated concern, Claude suggests committing first and groups proposed commits by concern. Each prompt carries a hidden note of uncommitted files and unpushed commits; Claude never pushes. No counts and no holds, except one: a `git commit` carrying an AI attribution (`Co-Authored-By` and the like) is refused. |
 | ADHD-friendly output | A rule block in the system prompt (condensed from [i-have-adhd](https://github.com/ayghri/i-have-adhd)): next action first, numbered steps, state restated each turn, no preamble or closers, lists capped at 5. Always on, no skill or command; `/nemo off adhd` turns it off. |
 | Readable Bash | Hard-to-read shapes (redirect tricks, `bash -c`, `eval`, `find -exec`, backticks, nested or process substitution, `perl -e`, multi-line commands) are refused with the reason; after 2 refusals in a turn the next one runs. Length and chaining are left to the prompt rule, not counted. |
 | Destructive commands | Destructive shell commands are held until you press Proceed or Cancel; runs after the readable-Bash gate. |
