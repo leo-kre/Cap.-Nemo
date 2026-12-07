@@ -2,7 +2,7 @@
   "name": "cap-nemo",
   "displayName": "Cap. Nemo",
   "icon": "./docs/images/cap-nemo.png",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Cap. Nemo: plan first, small atomic commits, readable shell, reversible changes, one pane for everything.",
   "author": {
     "name": "Cap. Nemo authors"

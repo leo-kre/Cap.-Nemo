@@ -1,7 +1,7 @@
 {
   "name": "cap-nemo",
   "private": true,
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Cap. Nemo: a controlled Claude Code mod (dev tooling only; the mod itself has no runtime dependencies)",
   "license": "MIT",
   "scripts": {

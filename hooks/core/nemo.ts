@@ -10,7 +10,7 @@ import { lastDecisions } from './pipeline'
 import { assemble, estimateTokens, PROMPT_BUDGET_TOKENS } from './prompt'
 import type { $, ModuleId } from './types'
 
-export const VERSION = '0.9.0'
+export const VERSION = '0.9.1'
 
 export async function statusText(): Promise<string> {
   const t = s()

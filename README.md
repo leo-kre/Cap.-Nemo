@@ -7,7 +7,7 @@
 **A Claude Code mod that keeps you in control.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![Version 0.9.0](https://img.shields.io/badge/version-0.9.0-informational)
+![Version 0.9.1](https://img.shields.io/badge/version-0.9.1-informational)
 ![Claude Code 2.1.306+](https://img.shields.io/badge/Claude%20Code-2.1.306%2B-orange)
 
 [Install](#install) · [What it does](#what-it-does) · [Commands](#commands) · [Settings](#settings) · [Develop](#develop)
