@@ -95,6 +95,8 @@ describe('plan first', () => {
   test('a whole-system request is large', async () => {
     expect(classifyText('write the fastapi server to take in a list of strings')).toBe('large')
     expect(classifyText('build me a todo app with a backend')).toBe('large')
+    expect(classifyText('Incorporate the i-have-adhd skill into this plugin')).toBe('large')
+    expect(classifyText('please rework the core system')).toBe('large')
   })
   test('a precise, scoped request is small', async () => {
     expect(classifyText('rename `foo` to `bar` in utils.py')).toBe('small')
