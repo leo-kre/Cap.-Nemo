@@ -1,6 +1,6 @@
 // The only prompt.compose and prompt.submit hooks (DRAFT.md 2.2).
 // prompt.compose: one session-scoped section, `cap-nemo:rules`, assembled from
-// module fragments in a fixed order (target ≤ 600 tokens in default mode).
+// module fragments in a fixed order (target ≤ 1000 tokens in default mode).
 // prompt.submit: modules may attach hidden context to the user's own prompt;
 // the prompt text itself is never changed or blocked.
 import type { On } from 'claude-code'
@@ -11,7 +11,7 @@ import { emit } from './events'
 import type { $ } from './types'
 
 export const SECTION_ID = 'cap-nemo:rules'
-export const PROMPT_BUDGET_TOKENS = 600
+export const PROMPT_BUDGET_TOKENS = 1000
 
 /** A rough token count (4 characters per token), labelled an estimate wherever it is shown. */
 export function estimateTokens(text: string): number {

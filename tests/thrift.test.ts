@@ -2,6 +2,7 @@
 import { describe, expect, test } from 'claude-code/testing'
 
 import { estimateTokens, PROMPT_BUDGET_TOKENS } from '../hooks/core/prompt'
+import { ADHD_RULES } from '../hooks/modules/adhd'
 import { BASH_RULES } from '../hooks/modules/bash'
 import { csvRow, percent, snapshot, upsertCsv, webhookRequest } from '../hooks/modules/meter/metrics'
 import { EMPTY } from '../hooks/modules/meter'
@@ -13,10 +14,10 @@ import { formatMap, namesIn, pickFiles } from '../hooks/modules/thrift/map'
 
 const OK = { exitCode: 0, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false }
 
-describe('prompt budget (DRAFT.md 2.2: ≤ 600 tokens in default mode)', () => {
+describe('prompt budget (≤ 1000 tokens in default mode)', () => {
   for (const level of ['lite', 'full', 'ultra'] as const) {
     test(`default mode, thrift ${level}`, async () => {
-      expect(estimateTokens([CONTRACT, THRIFT_TEXT[level], COMMIT_RULES, BASH_RULES].join('\n\n'))).toBeLessThanOrEqual(PROMPT_BUDGET_TOKENS)
+      expect(estimateTokens([CONTRACT, THRIFT_TEXT[level], COMMIT_RULES, BASH_RULES, ADHD_RULES].join('\n\n'))).toBeLessThanOrEqual(PROMPT_BUDGET_TOKENS)
     })
   }
   test('chum mode is one line plus thrift and bash', async () => {

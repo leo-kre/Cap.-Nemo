@@ -33,7 +33,7 @@ import { reviewCommand } from './modules/review'
 import { agentRules, mapContext, onThriftPrompt, onThriftSession, thriftCommand, thriftFragment } from './modules/thrift'
 import { inventoryCommand, inventoryTab, onInventoryCall, onInventorySession, onPluginRegistered } from './modules/inventory'
 import { ADHD_RULES } from './modules/adhd'
-import { COMMIT_RULES } from './modules/commits'
+import { COMMIT_RULES, stateContext } from './modules/commits'
 import { dangerGate } from './modules/danger'
 import { changesTab, historyCommand, onHistorySession, recordAfter, recordBefore } from './modules/history'
 import { selftest } from './modules/history/selftest'
@@ -219,6 +219,7 @@ export function contexts($: $, text: string): ContextEntry[] {
   return [
     { id: 'claudemd.draft', module: 'claudemd', text: () => draftContext($) },
     { id: 'modes.classifier', module: 'modes', text: () => classifyPrompt($, text) },
+    { id: 'commits.state', module: 'commits', text: () => stateContext($) },
     { id: 'thrift.map', module: 'thrift', text: () => mapContext($) },
     { id: 'continuity.notes', module: 'continuity', text: () => firstPromptContext($) },
     { id: 'continuity.language', module: 'continuity', text: () => languageContext() },

@@ -59,6 +59,12 @@ export async function changes($: $, cwd?: string): Promise<Change[] | null> {
   return parsePorcelainZ(status.out).map(r => ({ ...r, ...(counts.get(r.path) ?? { added: 0, removed: 0 }) }))
 }
 
+/** Commits not on the upstream branch. Null without an upstream or a repo. */
+export async function unpushed($: $, cwd?: string): Promise<number | null> {
+  const r = await git($, ['rev-list', '--count', '@{upstream}..HEAD'], cwd)
+  return r.ok ? Number(r.out.trim()) : null
+}
+
 // ---- areas (Phase 5 classifier, configured by commit_areas) ----------------
 
 export type AreaRule = { area: string; patterns: string[] }
