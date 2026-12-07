@@ -32,7 +32,8 @@ For another Claude Code instance: hand it this repository and the sentence "inst
 ./scripts/install.sh --yes         # installs; --check verifies, --uninstall undoes
 ```
 
-Manual fallback: `/plugin marketplace add <owner>/cap-nemo`, then `/plugin install cap-nemo@cap-nemo`.
+Manual fallback (this repository is its own marketplace): `/plugin marketplace add leo-kre/Cap.-Nemo`, then `/plugin install cap-nemo@cap-nemo`.
+Cap. Nemo is a mod: it runs code inside Claude Code and installs its npm dependencies, so it is not in the official plugin directory.
 Requires Claude Code 2.1.306 or newer, git, and Node 18+ for the installer.
 
 ## What it does
