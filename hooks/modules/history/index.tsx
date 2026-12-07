@@ -144,11 +144,19 @@ export async function end($: $, root: string, id: number): Promise<void> {
 // The entry the current tool call opened, keyed by the call's input object.
 const open = new WeakMap<object, { root: string; id: number }>()
 
+/** What Claude said it was about to do: the first line of its latest text, or '' when there is none. */
+async function intent($: $): Promise<string> {
+  const got = await $.session.messages({ last: 4 }).catch(() => [])
+  const rows = Array.isArray(got) ? got : []
+  const row = [...rows].reverse().find(r => r?.role === 'assistant' && r.text.trim() !== '')
+  return (row?.text.trim().split('\n')[0] ?? '').replace(/\s+/g, ' ').slice(0, 100)
+}
+
 export async function recordBefore($: $, tool: string, input: Record<string, unknown>): Promise<void> {
   if (!cfg().bool('history_enabled', true)) return
   const root = await rootOf($)
   if (!shouldRecord(tool, input, root)) return
-  const started = await begin($, describeCall(tool, input), 'claude')
+  const started = await begin($, (await intent($)) || describeCall(tool, input), 'claude')
   if (started) open.set(input, started)
 }
 
@@ -223,11 +231,11 @@ export async function changesTab($: $, e: RenderInput<'Pane'>): Promise<RenderEl
           <Box key={`h-${x.id}`} flexDirection="column">
             <Box flexDirection="row" gap={1}>
               <Button key={`h-sel-${x.id}`} label={`${isSel ? '▾' : '▸'} ${String(x.id).padStart(3)}`} plain onPress={() => update($, selectedAtom, v => (v === x.id ? 0 : x.id))} />
-              <Text color={other || x.pruned ? 'inactive' : color} wrap="truncate-end">{`${fileSummary(x.files)} ${x.description}${other ? ` (${x.branch})` : ''}${x.pruned ? ' (pruned)' : ''}`}</Text>
+              <Text color={other || x.pruned ? 'inactive' : color} wrap="truncate-end">{`${new Date(x.at).toLocaleString('sv-SE').slice(5, 16)} ${fileSummary(x.files)} ${x.description}${other ? ` (${x.branch})` : ''}${x.pruned ? ' (pruned)' : ''}`}</Text>
             </Box>
             {isSel ? (
               <Box flexDirection="column" paddingLeft={2}>
-                {x.files.slice(0, 12).map(f => <Text key={`h-f-${x.id}-${f.path}`} wrap="truncate-end">{`${f.change} ${f.path}`}</Text>)}
+                {x.files.map(f => <Text key={`h-f-${x.id}-${f.path}`} wrap="truncate-end">{`${f.change} ${f.path}`}</Text>)}
                 {x.kind !== 'external' && !x.pruned ? (
                   <Box flexDirection="row" gap={2}>
                     <Button key={`h-prev-${x.id}`} label={t('history.preview')} hotkey="r" plain onPress={() => runPreview($, x.id)} />
