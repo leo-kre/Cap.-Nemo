@@ -12,6 +12,7 @@ for the files absorbed below.
 | blast-radius | https://github.com/anthropics/claude-code-playground | `claude-code/mods/blast-radius` | `569c5283d9a0a7ee7938df85bb32e4f48cbb8c86` | Apache-2.0 |
 | reflect-mod / claude-reflect | https://github.com/BayramAnnakov/claude-reflect | `mod/`, `scripts/` | `b6c42326903af3dd2bf3772b979730a44d8548ca` | MIT |
 | ctx-handoff | https://github.com/cablate/ctx-handoff-mod | `/` | `5a55084bd53374d0eeba4872bdba90aad24db4ce` | MIT |
+| i-have-adhd | https://github.com/ayghri/i-have-adhd | `skills/i-have-adhd` | `cac5dd3efd9edbc241056c5059e0d7cf6da89311` | MIT |
 
 Note: the repositories were cloned under the casing in DRAFT.md; GitHub URLs are case-insensitive.
 
@@ -94,3 +95,4 @@ Note: the repositories were cloned under the casing in DRAFT.md; GitHub URLs are
 | data-goblin/claude-code-filetree | `hooks/work.ts` | `hooks/modules/tree/work.ts` | MIT |
 | data-goblin/claude-code-filetree | `hooks/zone.tsx` | `hooks/modules/tree/zone.tsx` | MIT |
 | data-goblin/claude-code-filetree | `types/base64.d.ts` | `types/base64.d.ts` | MIT |
+| ayghri/i-have-adhd | `skills/i-have-adhd/SKILL.md` | `hooks/modules/adhd/index.ts` | MIT |

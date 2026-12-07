@@ -32,6 +32,7 @@ import { meterAfter, meterBefore, meterCommand, meterRow, onMeterPrompt, onMeter
 import { reviewCommand } from './modules/review'
 import { agentRules, mapContext, onThriftPrompt, onThriftSession, thriftCommand, thriftFragment } from './modules/thrift'
 import { inventoryCommand, inventoryTab, onInventoryCall, onInventorySession, onPluginRegistered } from './modules/inventory'
+import { ADHD_RULES } from './modules/adhd'
 import { COMMIT_RULES } from './modules/commits'
 import { dangerGate } from './modules/danger'
 import { changesTab, historyCommand, onHistorySession, recordAfter, recordBefore } from './modules/history'
@@ -57,10 +58,11 @@ export const MODULES: readonly { id: ModuleId; phase: string }[] = [
   { id: 'claudemd', phase: '6' },
   { id: 'history', phase: '7' },
   { id: 'inventory', phase: '8' },
+  { id: 'adhd', phase: '12' },
 ]
 
 /** Modules whose code exists (the rest show "not built yet" and stay off). */
-export const BUILT: readonly ModuleId[] = ['core', 'modes', 'bash', 'danger', 'commits', 'history', 'claudemd', 'inventory', 'meter', 'thrift', 'review', 'guards', 'rules', 'progress', 'continuity', 'tree']
+export const BUILT: readonly ModuleId[] = ['core', 'modes', 'bash', 'danger', 'commits', 'history', 'claudemd', 'inventory', 'meter', 'thrift', 'review', 'guards', 'rules', 'progress', 'continuity', 'tree', 'adhd']
 
 // ---- static facts -------------------------------------------------------------
 
@@ -208,6 +210,7 @@ export function fragments($: $): FragmentEntry[] {
     { id: 'thrift.rules', module: 'thrift', order: 20, text: () => thriftFragment($) },
     { id: 'commits.rules', module: 'commits', order: 25, text: async () => COMMIT_RULES },
     { id: 'bash.rules', module: 'bash', order: 30, text: async () => BASH_RULES },
+    { id: 'adhd.rules', module: 'adhd', order: 35, text: async () => ADHD_RULES },
     { id: 'rules.saved', module: 'rules', order: 40, text: () => savedFragment($) },
   ]
 }

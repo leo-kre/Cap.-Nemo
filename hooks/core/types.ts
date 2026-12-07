@@ -10,7 +10,7 @@ export type $ = EngineInterface
 
 export type ModuleId =
   | 'core' | 'modes' | 'tree' | 'guards' | 'danger' | 'meter' | 'thrift' | 'review' | 'progress'
-  | 'rules' | 'continuity' | 'bash' | 'commits' | 'claudemd' | 'history' | 'inventory'
+  | 'rules' | 'continuity' | 'bash' | 'commits' | 'claudemd' | 'history' | 'inventory' | 'adhd'
 
 export type Deny = { deny: string } | undefined
 

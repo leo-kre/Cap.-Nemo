@@ -121,6 +121,15 @@ describe('plan first', () => {
 
 import { COMMIT_RULES } from '../hooks/modules/commits'
 
+import { ADHD_RULES } from '../hooks/modules/adhd'
+
+describe('adhd output rules', () => {
+  test('are guidance in the prompt and small', async () => {
+    expect(ADHD_RULES).toContain('next action')
+    expect(ADHD_RULES.length / 4).toBeLessThanOrEqual(300)
+  })
+})
+
 describe('atomic commits', () => {
   test('are guidance in the prompt, by concern, with no counts', async () => {
     expect(COMMIT_RULES).toContain('one concern per commit')
