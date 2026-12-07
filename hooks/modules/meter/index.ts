@@ -13,6 +13,7 @@ import { atom, read, update } from 'claude-code'
 import { cfg, s } from '../../core/context'
 import type { $, CoreEvents, RowView } from '../../core/types'
 import type { NemoMeter } from '../../../types'
+import { osName } from '../tree/util'
 import { boardHtml, tasksFrom } from './board'
 import {
   addTokens, addedLines, callsIn, defsIn, elapsed, fmtTokens, GREP_DEFS, hits, inProject, isCode, isSource, isTestCommand,
@@ -95,7 +96,7 @@ async function writeBoard($: $, dir: string): Promise<string> {
 
 export async function openBoard($: $): Promise<string> {
   const file = await writeBoard($, await meterDir($))
-  const mac = (await $.session.machine()).sysname === 'Darwin'
+  const mac = (await osName($)) === 'darwin'
   await $.process.run([mac ? 'open' : 'xdg-open', file])
   return file
 }
