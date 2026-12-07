@@ -53,6 +53,10 @@ Requires Claude Code 2.1.306 or newer, git, and Node 18+ for the installer.
 | Fewer tokens | Smallest-change rules (levels lite/full/ultra) that also cover reading only what is needed, no re-reads, Edit over whole-file rewrites and narrow commands; a codebase map. Guidance only: no capped reads, refusals or trimmed output. |
 | Long sessions | Optional auto handoff, cache warming while you are away, project notes, resume hints, nudges, and a fresh-start tip when a change grows large. |
 
+## Data
+
+Cap. Nemo runs inside Claude Code and sends nothing anywhere on its own. Change snapshots, the cost ledger (`~/.config/cap-nemo/meter/`), project notes and CLAUDE.md edits stay on your machine. The prompt classifier, the learned-rules check, notes and summaries, and the optional cache keep-warm request use Claude Code's own model access, so they go to Anthropic like any other Claude Code request; each can be turned off in its setting. Data leaves your machine elsewhere only if you set `meter_webhookUrl`, which is empty by default. It then receives each task's cost row as JSON, with the task name only while `meter_sendNames` is on.
+
 ## Commands
 
 | Command | |
