@@ -36,6 +36,13 @@ Manual fallback (this repository is its own marketplace): `/plugin marketplace a
 Cap. Nemo is a mod: it runs code inside Claude Code and installs its npm dependencies, so it is not in the official plugin directory.
 Requires Claude Code 2.1.306 or newer, git, and Node 18+ for the installer.
 
+To update an installed copy, then restart Claude Code:
+
+```sh
+claude plugin marketplace update cap-nemo
+claude plugin update cap-nemo@cap-nemo
+```
+
 ## What it does
 
 | Guideline | Behaviour |
